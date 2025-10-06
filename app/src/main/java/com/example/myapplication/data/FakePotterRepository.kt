@@ -6,14 +6,14 @@ import com.example.myapplication.model.Spell
 import com.example.myapplication.model.WizardCharacter
 
 interface PotterRepository {
-    fun getBooks(): List<Book>
-    fun getBook(id: String): Book?
-    fun getCharacters(): List<WizardCharacter>
-    fun getCharacter(id: String): WizardCharacter?
-    fun getHouses(): List<House>
-    fun getHouse(id: String): House?
-    fun getSpells(): List<Spell>
-    fun getSpell(id: String): Spell?
+    suspend fun getBooks(): List<Book>
+    suspend fun getBook(id: String): Book?
+    suspend fun getCharacters(): List<WizardCharacter>
+    suspend fun getCharacter(id: String): WizardCharacter?
+    suspend fun getHouses(): List<House>
+    suspend fun getHouse(id: String): House?
+    suspend fun getSpells(): List<Spell>
+    suspend fun getSpell(id: String): Spell?
 }
 
 class FakePotterRepository : PotterRepository {
@@ -87,14 +87,14 @@ class FakePotterRepository : PotterRepository {
         Spell(id = "lumos", spell = "Lumos", use = "Creates light at wand tip")
     )
 
-    override fun getBooks(): List<Book> = books
-    override fun getBook(id: String): Book? = books.find { it.id == id }
-    override fun getCharacters(): List<WizardCharacter> = characters
-    override fun getCharacter(id: String): WizardCharacter? = characters.find { it.id == id }
-    override fun getHouses(): List<House> = houses
-    override fun getHouse(id: String): House? = houses.find { it.id == id }
-    override fun getSpells(): List<Spell> = spells
-    override fun getSpell(id: String): Spell? = spells.find { it.id == id }
+    override suspend fun getBooks(): List<Book> = books
+    override suspend fun getBook(id: String): Book? = books.find { it.id == id }
+    override suspend fun getCharacters(): List<WizardCharacter> = characters
+    override suspend fun getCharacter(id: String): WizardCharacter? = characters.find { it.id == id }
+    override suspend fun getHouses(): List<House> = houses
+    override suspend fun getHouse(id: String): House? = houses.find { it.id == id }
+    override suspend fun getSpells(): List<Spell> = spells
+    override suspend fun getSpell(id: String): Spell? = spells.find { it.id == id }
 }
 
 
