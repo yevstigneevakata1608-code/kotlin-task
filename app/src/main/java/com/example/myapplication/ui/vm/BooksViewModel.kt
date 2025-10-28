@@ -3,10 +3,13 @@ package com.example.myapplication.ui.vm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.data.NetworkPotterRepository
+import com.example.myapplication.data.local.BooksFilters
+import com.example.myapplication.di.AppDI
 import com.example.myapplication.domain.model.Book
 import com.example.myapplication.domain.usecase.GetBooksUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -16,7 +19,8 @@ data class BooksState(
     val books: List<Book> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
-    val showErrorDialog: Boolean = false
+    val showErrorDialog: Boolean = false,
+    val filters: BooksFilters = BooksFilters()
 )
 
 class BooksViewModel(
@@ -26,18 +30,36 @@ class BooksViewModel(
     val uiState: StateFlow<BooksState> = _uiState
 
     init {
-        loadBooks()
+        // Observe filters and reload on change
+        viewModelScope.launch {
+            AppDI.filtersDataStore.booksFilters.collectLatest { f ->
+                loadBooks(f)
+            }
+        }
     }
 
-    fun loadBooks() {
-        _uiState.value = _uiState.value.copy(loading = true, error = null)
+    private fun applyFilters(input: List<Book>, filters: BooksFilters): List<Book> {
+        var out = input
+        if (filters.search.isNotBlank()) {
+            val q = filters.search.trim().lowercase()
+            out = out.filter { it.title.lowercase().contains(q) || it.originalTitle.lowercase().contains(q) }
+        }
+        if (filters.minPages > 0) {
+            out = out.filter { it.pages >= filters.minPages }
+        }
+        return out
+    }
+
+    fun loadBooks(filters: BooksFilters = _uiState.value.filters) {
+        _uiState.value = _uiState.value.copy(loading = true, error = null, filters = filters)
         viewModelScope.launch {
             getBooksUseCase().fold(
                 onSuccess = { books ->
                     _uiState.value = BooksState(
-                        books = books,
+                        books = applyFilters(books, filters),
                         loading = false,
-                        error = null
+                        error = null,
+                        filters = filters
                     )
                 },
                 onFailure = { exception ->
@@ -51,7 +73,8 @@ class BooksViewModel(
                         books = emptyList(),
                         loading = false,
                         error = errorMessage,
-                        showErrorDialog = true
+                        showErrorDialog = true,
+                        filters = filters
                     )
                 }
             )

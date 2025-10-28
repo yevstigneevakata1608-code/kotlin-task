@@ -15,11 +15,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -27,23 +33,55 @@ import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import com.example.myapplication.di.AppDI
 import com.example.myapplication.ui.vm.BooksViewModel
+import com.example.myapplication.data.repository.FavoritesRepository
+import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BooksListScreen(onOpen: (String) -> Unit, vm: BooksViewModel = viewModel()) {
+fun BooksListScreen(
+    onOpen: (String) -> Unit,
+    onOpenFilters: () -> Unit,
+    onOpenFavorites: () -> Unit,
+    vm: BooksViewModel = viewModel()
+) {
     val state by vm.uiState.collectAsState()
-    
-    Box(modifier = Modifier.fillMaxSize()) {
+    val scope = rememberCoroutineScope()
+    Scaffold(
+        topBar = {
+            val showBadge = AppDI.badgeCache.showFiltersBadge
+            TopAppBar(
+                title = { Text("Книги") },
+                actions = {
+                    IconButton(onClick = onOpenFilters, modifier = if (showBadge) Modifier.drawBehind {
+                        drawCircle(Color.Red, radius = 8f, center = Offset(size.width - 6f, 6f))
+                    } else Modifier) {
+                        Icon(Icons.Default.FilterList, contentDescription = null)
+                    }
+                    IconButton(onClick = onOpenFavorites) {
+                        Icon(Icons.Default.Favorite, contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
         if (state.loading) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -55,7 +93,7 @@ fun BooksListScreen(onOpen: (String) -> Unit, vm: BooksViewModel = viewModel()) 
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         ConstraintLayout(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                            val (coverRef, titleRef, subtitleRef) = createRefs()
+                            val (coverRef, titleRef, subtitleRef, favRef) = createRefs()
                             Image(
                                 painter = rememberAsyncImagePainter(model = book.cover),
                                 contentDescription = null,
@@ -81,12 +119,21 @@ fun BooksListScreen(onOpen: (String) -> Unit, vm: BooksViewModel = viewModel()) 
                                     start.linkTo(parent.start)
                                 }
                             )
+                            IconButton(onClick = {
+                                scope.launch {
+                                    FavoritesRepository().addFavorite(book.id, book.title, book.cover)
+                                }
+                            }, modifier = Modifier.constrainAs(favRef) {
+                                top.linkTo(parent.top)
+                                end.linkTo(parent.end)
+                            }) {
+                                Icon(Icons.Default.Favorite, contentDescription = null)
+                            }
                         }
                     }
                 }
             }
         }
-        
         if (state.showErrorDialog) {
             AlertDialog(
                 onDismissRequest = { vm.dismissErrorDialog() },

@@ -15,6 +15,8 @@ sealed class BottomDest(val route: String, val label: String) {
 object Routes {
     const val BOOKS_LIST = "books/list"
     const val BOOKS_DETAIL = "books/detail/{id}"
+    const val BOOKS_FILTERS = "books/filters"
+    const val FAVORITES_LIST = "favorites/list"
     const val CHAR_LIST = "characters/list"
     const val CHAR_DETAIL = "characters/detail/{id}"
     const val HOUSES_LIST = "houses/list"
@@ -33,12 +35,20 @@ object RootNav {
         ) {
             composable(Routes.BOOKS_LIST) {
                 com.example.myapplication.ui.screens.books.BooksListScreen(
-                    onOpen = { id -> navController.navigate("books/detail/$id") }
+                    onOpen = { id -> navController.navigate("books/detail/$id") },
+                    onOpenFilters = { navController.navigate(Routes.BOOKS_FILTERS) },
+                    onOpenFavorites = { navController.navigate(Routes.FAVORITES_LIST) }
                 )
             }
             composable(Routes.BOOKS_DETAIL) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id") ?: ""
                 com.example.myapplication.ui.screens.books.BookDetailScreen(id, onBack = { navController.popBackStack() })
+            }
+            composable(Routes.BOOKS_FILTERS) {
+                com.example.myapplication.ui.screens.books.BooksFiltersScreen(onDone = { navController.popBackStack() })
+            }
+            composable(Routes.FAVORITES_LIST) {
+                com.example.myapplication.ui.screens.books.FavoritesScreen()
             }
         }
     }
