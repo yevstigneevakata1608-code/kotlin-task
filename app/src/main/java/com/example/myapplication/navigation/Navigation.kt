@@ -10,6 +10,7 @@ sealed class BottomDest(val route: String, val label: String) {
     data object Characters : BottomDest("characters_root", "Characters")
     data object Houses : BottomDest("houses_root", "Houses")
     data object Spells : BottomDest("spells_root", "Spells")
+    data object Profile : BottomDest("profile_root", "Профиль")
 }
 
 object Routes {
@@ -23,6 +24,8 @@ object Routes {
     const val HOUSES_DETAIL = "houses/detail/{id}"
     const val SPELLS_LIST = "spells/list"
     const val SPELLS_DETAIL = "spells/detail/{id}"
+    const val PROFILE = "profile"
+    const val PROFILE_EDIT = "profile/edit"
 }
 
 object RootNav {
@@ -106,6 +109,26 @@ object RootNav {
             composable(Routes.SPELLS_DETAIL) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id") ?: ""
                 com.example.myapplication.ui.screens.spells.SpellDetailScreen(id, onBack = { navController.popBackStack() })
+            }
+        }
+    }
+
+    @Composable
+    fun ProfileNav() {
+        val navController = rememberNavController()
+        NavHost(
+            navController = navController,
+            startDestination = Routes.PROFILE
+        ) {
+            composable(Routes.PROFILE) {
+                com.example.myapplication.ui.screens.profile.ProfileScreen(
+                    onEditClick = { navController.navigate(Routes.PROFILE_EDIT) }
+                )
+            }
+            composable(Routes.PROFILE_EDIT) {
+                com.example.myapplication.ui.screens.profile.EditProfileScreen(
+                    onDone = { navController.popBackStack() }
+                )
             }
         }
     }

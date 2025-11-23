@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -40,7 +41,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyApplicationTheme {
                 val navController = rememberNavController()
-                val items = listOf(BottomDest.Books, BottomDest.Characters, BottomDest.Houses, BottomDest.Spells)
+                val items = listOf(BottomDest.Books, BottomDest.Characters, BottomDest.Houses, BottomDest.Spells, BottomDest.Profile)
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
                                                 BottomDest.Characters -> Icons.Default.Groups
                                                 BottomDest.Houses -> Icons.Default.Shield
                                                 BottomDest.Spells -> Icons.Default.Bolt
+                                                BottomDest.Profile -> Icons.Default.Person
                                             },
                                             contentDescription = dest.label
                                         )
@@ -83,6 +85,7 @@ class MainActivity : ComponentActivity() {
                         composable(BottomDest.Characters.route) { RootNav.CharactersNav() }
                         composable(BottomDest.Houses.route) { RootNav.HousesNav() }
                         composable(BottomDest.Spells.route) { RootNav.SpellsNav() }
+                        composable(BottomDest.Profile.route) { RootNav.ProfileNav() }
                     }
                 }
             }
